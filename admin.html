@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบหลังบ้าน (Admin)</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f6f9;
+    margin:20px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.1);
+}
+
+h1{
+    text-align:center;
+    color:#0066cc;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+}
+
+th{
+    background:#0066cc;
+    color:white;
+}
+
+button{
+    background:red;
+    color:white;
+    border:none;
+    padding:6px 10px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+a{
+    text-decoration:none;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>⚙️ ระบบหลังบ้าน</h1>
+
+<a href="index.html">
+<button style="background:#0066cc;">🏠 กลับหน้าหลัก</button>
+</a>
+
+<table>
+
+<thead>
+<tr>
+<th>ลำดับ</th>
+<th>ชื่อผู้แจ้ง</th>
+<th>ประเภทภัย</th>
+<th>จังหวัด</th>
+<th>อำเภอ</th>
+<th>รายละเอียด</th>
+<th>จัดการ</th>
+</tr>
+</thead>
+
+<tbody id="adminTable"></tbody>
+
+</table>
+
+</div>
+
+<script>
+
+let events =
+JSON.parse(localStorage.getItem("events")) || [];
+
+function loadData(){
+
+    let html="";
+
+    events.forEach((item,index)=>{
+
+        html += `
+        <tr>
+            <td>${index+1}</td>
+            <td>${item.fullname}</td>
+            <td>${item.type}</td>
+            <td>${item.province}</td>
+            <td>${item.district}</td>
+            <td>${item.detail}</td>
+            <td>
+                <button onclick="deleteData(${index})">
+                ลบ
+                </button>
+            </td>
+        </tr>
+        `;
+
+    });
+
+    document.getElementById("adminTable").innerHTML = html;
+
+}
+
+function deleteData(index){
+
+    if(confirm("ต้องการลบข้อมูลนี้หรือไม่?")){
+
+        events.splice(index,1);
+
+        localStorage.setItem(
+            "events",
+            JSON.stringify(events)
+        );
+
+        loadData();
+
+    }
+
+}
+
+loadData();
+
+</script>
+
+</body>
+  </html>
+

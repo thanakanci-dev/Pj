@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบแจ้งเตือนเหตุฉุกเฉิน</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f6f9;
+    margin:20px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.1);
+}
+
+h1{
+    text-align:center;
+    color:#0066cc;
+}
+
+input, textarea{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    box-sizing:border-box;
+}
+
+button{
+    background:#0066cc;
+    color:white;
+    border:none;
+    padding:10px 15px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+}
+
+th{
+    background:#0066cc;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🚨 ระบบแจ้งเตือนเหตุฉุกเฉิน</h1>
+
+<a href="admin.html">
+<button>⚙️ เข้าสู่ระบบแอดมิน</button>
+</a>
+
+<hr>
+
+<h2>แจ้งเหตุสาธารณภัย</h2>
+
+<input type="text" id="fullname" placeholder="ชื่อผู้แจ้ง">
+
+<input type="text" id="province" placeholder="จังหวัด">
+
+<input type="text" id="district" placeholder="อำเภอ">
+
+<input type="text" id="eventType" placeholder="ประเภทภัย">
+
+<textarea id="detail" placeholder="รายละเอียดเหตุการณ์"></textarea>
+
+<button onclick="sendReport()">
+📤 ส่งข้อมูล
+</button>
+
+<hr>
+
+<h2>ค้นหาเหตุการณ์</h2>
+
+<input
+type="text"
+id="searchBox"
+placeholder="ค้นหาประเภทภัย จังหวัด หรืออำเภอ"
+onkeyup="searchData()">
+
+<table>
+
+<thead>
+<tr>
+<th>ชื่อผู้แจ้ง</th>
+<th>ประเภทภัย</th>
+<th>จังหวัด</th>
+<th>อำเภอ</th>
+<th>รายละเอียด</th>
+</tr>
+</thead>
+
+<tbody id="eventTable"></tbody>
+
+</table>
+
+</div>
+
+<script>
+
+let events =
+JSON.parse(localStorage.getItem("events")) || [];
+
+function sendReport(){
+
+    const report = {
+
+        fullname:
+        document.getElementById("fullname").value,
+
+        province:
+        document.getElementById("province").value,
+
+        district:
+        document.getElementById("district").value,
+
+        type:
+        document.getElementById("eventType").value,
+
+        detail:
+        document.getElementById("detail").value
+
+    };
+
+    events.push(report);
+
+    localStorage.setItem(
+        "events",
+        JSON.stringify(events)
+    );
+
+    displayData(events);
+
+    alert("ส่งข้อมูลสำเร็จ");
+
+    document.getElementById("fullname").value="";
+    document.getElementById("province").value="";
+    document.getElementById("district").value="";
+    document.getElementById("eventType").value="";
+    document.getElementById("detail").value="";
+
+}
+
+function displayData(data){
+
+    let html="";
+
+    data.forEach(item=>{
+
+        html += `
+        <tr>
+            <td>${item.fullname}</td>
+            <td>${item.type}</td>
+            <td>${item.province}</td>
+            <td>${item.district}</td>
+            <td>${item.detail}</td>
+        </tr>
+        `;
+
+    });
+
+    document.getElementById("eventTable").innerHTML = html;
+
+}
+
+function searchData(){
+
+    let keyword =
+    document.getElementById("searchBox")
+    .value.toLowerCase();
+
+    let result =
+    events.filter(item=>
+
+        item.type.toLowerCase().includes(keyword)
+        ||
+        item.province.toLowerCase().includes(keyword)
+        ||
+        item.district.toLowerCase().includes(keyword)
+
+    );
+
+    displayData(result);
+
+}
+
+displayData(events);
+
+</script>
+
+</body>
+</html>
